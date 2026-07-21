@@ -1,0 +1,39 @@
+# requirements.txt — training + data pipeline + GPU decode environment
+# Curated from the working environment's freeze (433 packages -> the ~20 the
+# hackathon pipeline actually imports). Edge/CPU inference has its own file:
+# edge/requirements_edge.txt (torch-free).
+#
+# CUDA note: torch/torchaudio were installed as +cu126 builds; install the
+# variant matching your CUDA via https://pytorch.org (the bare pins below
+# resolve to a default CUDA build on Linux).
+
+# ---- training core -----------------------------------------------------------
+torch==2.6.0
+torchaudio==2.6.0            # also provides the MMS forced-alignment API
+                             # used by the quality gate (score_mog_agreement.py)
+transformers==4.57.6
+accelerate @ git+https://github.com/huggingface/accelerate@b7f2212e54b960a731fb786dac7afc574a7d1fa4
+datasets @ git+https://github.com/huggingface/datasets@b713dcdffa92ada37c569e6f1419ce94fc170b0c
+safetensors==0.5.3
+bitsandbytes==0.48.1         # optional; not used by the final recipe (bf16 AdamW)
+
+# ---- data pipeline -----------------------------------------------------------
+numpy==1.26.4
+pandas==2.2.3
+pyarrow==22.0.0              # parquet corpora + test set
+soundfile==0.13.1
+librosa==0.10.2.post1        # resampling in intake (ffmpeg binary also required)
+speechbrain==1.0.3           # ECAPA-TDNN speaker embeddings (cluster_speakers.py)
+scikit-learn==1.8.0          # agglomerative clustering
+RapidFuzz==3.12.2            # fuzzy provenance checks (kc_provenance.py)
+
+# ---- decoding + evaluation ---------------------------------------------------
+pyctcdecode==0.5.0
+kenlm==0.3.0                 # PyPI wheel; lmplz/build_binary come from the
+                             # kenlm C++ tools (system install), not pip
+jiwer==3.0.4
+evaluate==0.4.6
+
+# ---- experiment tracking (optional) ------------------------------------------
+wandb==0.19.9
+tensorboard==2.18.0

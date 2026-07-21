@@ -1,0 +1,11 @@
+utt_id	audio	align_score	model_cer	duration
+cv26_common_voice_luo_40229450	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Dholuo/external/cv26_flac/validated/common_voice_luo_40229450.flac	0.651	0.0	4.5
+cv26_common_voice_luo_40500110	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Dholuo/external/cv26_flac/validated/common_voice_luo_40500110.flac	0.6511	0.0556	2.88
+cv26_common_voice_luo_40445165	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Dholuo/external/cv26_flac/validated/common_voice_luo_40445165.flac	0.6512	0.0	4.536
+cv26_common_voice_luo_40541890	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Dholuo/external/cv26_flac/validated/common_voice_luo_40541890.flac	0.6512	0.12	3.42
+cv26_common_voice_luo_40502817	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Dholuo/external/cv26_flac/validated/common_voice_luo_40502817.flac	0.6507	0.2857	3.24
+cv26_common_voice_luo_40242755	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Dholuo/external/cv26_flac/validated/common_voice_luo_40242755.flac	0.6506	0.1	2.736
+cv26_common_voice_luo_40479805	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Dholuo/external/cv26_flac/validated/common_voice_luo_40479805.flac	0.6506	0.3	5.796
+cv26_common_voice_luo_40247419	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Dholuo/external/cv26_flac/validated/common_voice_luo_40247419.flac	0.6516	0.0714	4.068
+cv26_common_voice_luo_40238661	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Dholuo/external/cv26_flac/validated/common_voice_luo_40238661.flac	0.6503	0.0625	2.736
+cv26_common_voice_luo_40317587	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Dholuo/external/cv26_flac/validated/common_voice_luo_40317587.flac	0.6503	0.5	2.268

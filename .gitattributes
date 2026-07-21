@@ -1,3 +1,6 @@
 *.tar.gz filter=lfs diff=lfs merge=lfs -text
 *.arpa filter=lfs diff=lfs merge=lfs -text
 *.binary filter=lfs diff=lfs merge=lfs -text
+edge/edge_bundle_16072026.tar.gz filter=lfs diff=lfs merge=lfs -text
+**/*.arpa filter=lfs diff=lfs merge=lfs -text
+**/*.binary filter=lfs diff=lfs merge=lfs -text

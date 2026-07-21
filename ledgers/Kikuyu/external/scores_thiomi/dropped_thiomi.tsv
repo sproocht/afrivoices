@@ -1,0 +1,13 @@
+utt_id	audio	sentence	duration	speaker_id	dialect	type	origin	align_score	model_cer
+thiomi_s01693	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s01693.flac	nĩatĩa andũ nĩtũthiĩ	1.68	thiomi_unk		scripted	thiomi	0.2494	0.6
+thiomi_s01831	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s01831.flac	wĩhĩke knighting gake arĩa soursop	4.62	thiomi_unk		scripted	thiomi	0.5582	0.4412
+thiomi_s02980	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s02980.flac	ti kuuma mweri-inĩ atĩ marũmagĩrĩra kũheana ũteti	4.32	thiomi_unk		scripted	thiomi	0.5118	0.4082
+thiomi_s03648	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s03648.flac	aca	1.38	thiomi_unk		scripted	thiomi	0.5191	0.6667
+thiomi_s03839	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s03839.flac	andũ matiũĩ	2.64	thiomi_unk		scripted	thiomi	0.5445	0.4545
+thiomi_s03977	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s03977.flac	rthoma ũhoro wa mũndũ ũngĩ wĩ igweta ũtiganĩte ica ikuhĩead the story of another prominent person recently divorced	4.26	thiomi_unk		scripted	thiomi	0.2705	0.5217
+thiomi_s04495	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s04495.flac	ĩrĩa nĩ mt auburn	2.76	thiomi_unk		scripted	thiomi	0.5781	0.4118
+thiomi_s04507	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s04507.flac	nĩkĩo harĩ bata tũkinyanĩrie maũndũ gĩtarũ kĩa africa nĩ guo tũtigatuĩke ngombo cia mahinya ma andũ a ithũĩro na mĩnyambũ ya irathĩro	6.18	thiomi_unk		scripted	thiomi	0.436	0.4436
+thiomi_s05014	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s05014.flac	ta hũũra mbica tv ĩgĩthagathaga kĩrũrũngano kĩa mahoya ma andũ marĩ igwetamũtongoria ũcio wa gĩũteti nĩ wonekete arĩ na ngarari nyingĩ na ica ikuhĩ nĩ atũmĩte andũ amwe marakare	7.62	thiomi_unk		scripted	thiomi	0.3998	0.435
+thiomi_s06500	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s06500.flac	nĩkĩ	2.34	thiomi_unk		scripted	thiomi	0.5509	0.5
+thiomi_s06513	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s06513.flac	nĩkĩ	2.4	thiomi_unk		scripted	thiomi	0.5127	0.5
+thiomi_s06607	/project/home/p200575/u101978/projects/AfriVoices/data/Afrivoice/Kikuyu/external/thiomi_flac/thiomi_s06607.flac	nĩ nũũ	2.88	thiomi_unk		scripted	thiomi	0.2101	0.5
