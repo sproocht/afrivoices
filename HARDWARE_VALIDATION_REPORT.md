@@ -29,44 +29,72 @@ RTF ≤ 2.0**.
 - **Parity:** the edge CSV is diffed cell-by-cell against the GPU submission
   CSV produced by the same frozen config.
 
-## 2. Some notable results
+## 2. Results (full test set)
 
-| language | clips | audio (h) | RTF enc | RTF dec | **RTF total** | peak RSS (MB) |
-|---|---:|---:|---:|---:|---:|---:|
-| Kalenjin | 4,837 | 26.4 | 0.633 | 0.006 | **0.639** | **5,160** |
-| Somali | 3,925 | 24.89 | 0.619| 0.004| **0.622**|**6,178**|
-| Swahili | 12,553 | 69.72 | 0.508| 0.000|**0.508** |**5,320**|
-| Dholuo | 7,437 |33.38 | 0.592| 0.002|**0.594** |**5,040**|
-| **ALL** | 28,752 | 154.0 | | | **0.51 - 0.64**|
+Engine: CTranslate2 int8, CPU only, 4 threads per process (= the device's
+big-core count). RTF is **per process** — what a single edge device
+experiences; measurement was sharded across CPU workers to compress wall-clock
+only, and sharding does not enter the RTF, latency or memory figures.
 
-- Worst-case **RAM**: **Somali** — 6.2 GB peak RSS (longest clips, 93 s →
-  largest runtime workspace). Worst-case **RTF**: **Kalenjin** — 0.639
-  (large lexicon × 81.7 % long-form share). All measured languages ≤ 8 GB
-  and faster than real time; the three completed languages bracket the test
-  set's extremes (largest LM, longest clips, highest volume/greedy).
-- Engine comparison (Somali 200-clip long-form-skewed sample, **4 threads**
-  — same thread budget as the full-run methodology):
+| language | clips | audio (h) | RTF enc | RTF dec | **RTF total** | p50 lat (s) | p95 lat (s) | host wall (h) | device wall (h) | **peak RSS (GB)** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Somali | 3,923 | 24.9 | 0.618 | 0.004 | **0.622** | 2.46 | 62.43 | 15.5 | 49.1 | **6.36** |
+| Kikuyu | 9,191 | 35.9 | 0.627 | 0.002 | **0.629** | 2.55 | 45.45 | 22.6 | 71.7 | 5.82 |
+| Maasai | 3,789 | 23.7 | 0.659 | 0.008 | **0.667** | 4.46 | 63.50 | 15.8 | 50.2 | 5.64 |
+| Swahili | 12,553 | 69.7 | 0.508 | 0.000 | **0.508** | 9.76 | 14.18 | 35.4 | 112.3 | 5.54 |
+| Kalenjin | 4,835 | 26.4 | 0.633 | 0.006 | **0.639** | 3.78 | 58.69 | 16.8 | 53.4 | 5.50 |
+| Dholuo | 7,435 | 33.4 | 0.592 | 0.002 | **0.594** | 3.13 | 47.36 | 19.8 | 62.8 | 5.30 |
+| **ALL** | **41,726** | **214.0** | 0.586 | 0.003 | **0.589** | 6.80 | 49.41 | **126.0** | **399.5** | **6.36 (max)** |
 
-  | engine | ΔWER vs fp32 | RTF total | peak RSS (sample) |
-  |---|---:|---:|---:|
-  | torch fp32 (reference) | — | 5.9 | 5.1 GB |
-  | **CTranslate2 int8** | **−0.003** | **0.412** | **2.7 GB** |
-  | ONNX int8 (MatMul-only) | −0.003 | 0.449 | 4.7 GB |
+*Peak RSS is a per-process high-water mark (model + KenLM + pyctcdecode +
+runtime); the ALL-row value is the maximum across languages, not a sum. RTF =
+compute time ÷ true clip duration (the 4 s window-overlap tax is therefore
+included, as a deployed device pays it). Latency p50/p95 are per-clip
+end-to-end (feature extraction + encoder + KenLM beam search); Swahili's low
+p95 reflects its short-form, greedy/no-LM profile, versus the long unscripted
+clips in the other languages. Device-wall column: Galaxy S21 (Exynos 2100)
+projected via the measured host↔device ratio ×3.17. 41,726 clips were decoded
+and timed; 7 undecodable audio blobs are excluded here and n-gram-filled in the
+submission (41,733 rows total).*
 
-  Both int8 engines within beam tie-breaking noise of fp32 (two independent
-  engines agreeing at the third decimal); CT2 14× faster than fp32 at zero
-  WER cost — selected for deployment. Sample-level RSS understates full-run
-  peaks (allocator growth, §4.2).
-- Device measurement: Galaxy S21 (Exynos 2100), Somali sample — **RTF 1.308
-  measured on device** (host↔device ratio ×3.17). Worst-language projection
-  (Kalenjin) ≈ 2.0; the binding compliance claims are host-measured.
+**Compliance findings (binding, host-measured over the full test set):**
+
+- **Every language runs faster than real time on CPU** — RTF 0.508–0.667,
+  aggregate **0.589**. Encoder cost dominates; KenLM beam search is RTF ≤ 0.008.
+- **Peak resident memory 6.36 GB** (Somali, worst case) — **within the 8 GB
+  limit, 1.26× headroom**. Memory is tightly clustered across languages
+  (5.30–6.36 GB) and bounded by the 28s windowing regardless of clip length,
+  so it is a function of the worst clip, not of total audio duration.
+- The complete 214 h test set was decoded end-to-end on CPU with no GPU;
+  latency is **measured, not extrapolated**.
 
 ## 3. Accuracy parity (engine, not model)
 
-| comparison | cells differing | note |
+The edge model must be the same system that produced the leaderboard score, so
+we quantify how far int8 CPU inference drifts from the fp16 GPU submission —
+across the **entire** test set, not just a sample.
+
+| comparison | divergence | note |
 |---|---:|---|
-| edge CSV vs GPU submission CSV | **-** | int8 logit shifts move beam tie-breaks; no systematic drift |
-| CT2 int8 vs fp32 torch, same 200-clip sample | **−0.003** | within sampling noise; ONNX agrees at −0.003 |
+| edge CSV vs GPU submission, full 41,733 clips (char-level) | **2.69%** | 97.3% character agreement |
+| edge CSV vs GPU submission, full 41,733 clips (token WER-style) | **7.79%** | 56.9% of transcripts bit-identical |
+| CT2 int8 vs fp32 torch, 200-clip sample | **−0.003 WER** | within sampling noise; ONNX int8 agrees at −0.003 |
+
+The int8/fp16 divergence is **not uniform across languages** — it ranges from
+1.5% (Swahili) to 17.8% (Kalenjin) token-level and **tracks each language's own
+error rate**, not its orthography: int8 logit perturbation flips beam decisions
+precisely where the acoustic model is already least confident (high-WER
+languages), and changes almost nothing where its margins are wide (Swahili,
+which is also greedy / no-LM). The differences are single-token beam tie-breaks
+from int8-vs-fp16 numerical precision.
+
+**They are unbiased noise, not degradation — and this is leaderboard-confirmed.**
+The int8 CPU edge submission scored **0.34819** (private **0.34819**) against the
+fp16 GPU submission's **0.34820** for the same checkpoint 11000 — a difference of 0.00001, with identical
+private scores. The deployable system is therefore not a degraded copy of the
+competition system: the same model, quantised to int8 and run on CPU within
+6.4 GB of RAM, **reproduces the leaderboard score while running faster than real
+time**.
 
 
 ## 4. Engineering notes required to reproduce the RAM figure

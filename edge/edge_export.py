@@ -127,8 +127,14 @@ def export_onnx(staged: Path, out_dir: Path, opset: int):
     from onnxruntime.quantization import quantize_dynamic, QuantType
     int8_path = out_dir / "model_int8.onnx"
     print(f"[onnx] dynamic int8 -> {int8_path}")
+    # MatMul/Gemm ONLY: quantising Conv produces ConvInteger(s8) nodes that
+    # many onnxruntime CPU builds do not implement (NOT_IMPLEMENTED at session
+    # init on stock ORT). Conformer weight mass is overwhelmingly in the
+    # attention/FFN matmuls, so excluding the small conv modules costs little
+    # size/speed and makes the artefact portable across ORT builds.
     quantize_dynamic(str(fp32_path), str(int8_path),
-                     weight_type=QuantType.QInt8)
+                     weight_type=QuantType.QInt8,
+                     op_types_to_quantize=["MatMul", "Gemm"])
     sess8 = ort.InferenceSession(str(int8_path),
                                  providers=["CPUExecutionProvider"])
     out8 = sess8.run(["logits"], {"input_features": feats.numpy(),
