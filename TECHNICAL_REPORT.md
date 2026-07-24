@@ -67,7 +67,7 @@ Recipe:
 | SpecAugment | time-mask 0.05 | same |
 | language sampling | temperature, p ∝ n^0.3, interleave all-exhausted | same |
 | clip length | ≤ 30 s (train); long test audio windowed at decode | same |
-| hardware / wall | 4×A100 (78h); 4×H100 (37h)| 4×H100 (3h) |
+| hardware / wall | 4×A100 (77h); 4×H100 (37h)| 4×H100 (3h) |
 
 Model lineage (leaderboard-verified points only):
 
@@ -149,13 +149,35 @@ Somali (80 s test clips vs short-clip dev); per-language LoRA adapters over
 the shared encoder; reference-normalisation-aware training for
 high-spelling-variance languages (Kalenjin).
 
+**Post-deadline measurement: whole-clip decoding (−0.0089 macro-WER).**
+After the deadline, a single-variable late submission re-decoded the test set
+with the submitted checkpoint and the frozen decode configuration, changing
+only the windowing: `CHUNK_SEC` raised above the longest test clip (150 s vs
+28 s), overlap removed, batch sample-budget raised to fit single-window clips
+(1.8 M samples). Every clip — up to 101.2 s — was encoded in one pass and
+decoded with one continuous KenLM beam. Result: **0.33930 macro-WER** vs the
+official 0.34819 (public = private), a **−0.0089** improvement from decoding
+alone. Two findings follow. (1) The gain isolates the *decode-side* cost of
+windowing — per-window LM-state resets, overlap-region stitch errors, and the
+4 s overlap tax — since the model itself is unchanged; notably it exceeds the
+winners' −0.87-point whole-clip gain even though their model was
+length-curriculum-trained to 60 s and ours saw only ≤30 s clips. (2) The
+W2v-BERT Conformer's relative-position attention extrapolates to **3.4× its
+training length with no observed tail degeneration** — whole-clip decoding at
+101 s is safe for this architecture without any long-form fine-tuning. The
+official competition result (2nd, 0.34819) predates this measurement; it is
+reported here as a post-mortem, not a leaderboard claim. A residual question
+remains open: the α/β table was swept under windowed decoding, so the
+continuous-context optimum may differ — the frozen table is likely not the
+floor of the whole-clip configuration.
+
 **Comparison with the winning solution** (0.34778, Meta omniASR-CTC-1B v2,
 971M): the margin was 0.00041 macro-WER at 60 % of the parameter count,
 suggesting encoder capacity was the binding difference; the same pipeline on
 the larger encoder is the natural next experiment. The winners also decoded
 long clips whole (> 38 s, no windowing) where this solution windowed at
-28s / 4s — an unrun A/B, likely interacting with train-time clip-length
-exposure (this solution trained on ≤ 30s only).
+28 s / 4 s — an unrun A/B, likely interacting with train-time clip-length
+exposure (this solution trained on ≤ 30 s only).
 
 ## 8. Reproducibility
 
